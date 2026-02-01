@@ -1,0 +1,2927 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Tinnitus Therapy Suite V3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiVGlubml0dXMgVGhlcmFweSBTdWl0ZSIsInNob3J0X25hbWUiOiJUaW5uaXR1cyIsInN0YXJ0X3VybCI6Ii4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMTExODI3IiwidGhlbWVfY29sb3IiOiIjNTgxYzg3In0=" />
+
+  <style>
+    /* === RESET & BASE === */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      /* Soft Therapeutic Palette */
+      --sage-dark: #6b7d6a;
+      --sage-light: #a8b5a7;
+      --slate-dark: #5b6d7a;
+      --slate-light: #8ca5b8;
+      --lavender-dark: #8b89a4;
+      --lavender-light: #b5b3c8;
+      --peach-dark: #c98d7a;
+      --peach-light: #e5b3a3;
+      --cream-dark: #b5a07e;
+      --cream-light: #d4c5a3;
+      --clay-dark: #9d8b7a;
+      --clay-light: #c4b5a5;
+
+      /* Spatial Depth Shadows */
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.15);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.2);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.25);
+      --shadow-xl: 0 16px 48px rgba(0,0,0,0.3);
+      --shadow-4pm: 8px 8px 20px rgba(0,0,0,0.35);
+
+      /* Glass Material */
+      --glass-bg: rgba(255, 255, 255, 0.15);
+      --glass-border: rgba(255, 255, 255, 0.3);
+      --glass-blur: blur(20px) saturate(180%);
+
+      /* Typography */
+      --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+      --font-mono: 'SF Mono', 'Monaco', 'Cascadia Code', monospace;
+
+      /* Spacing */
+      --space-xs: 8px;
+      --space-sm: 12px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 32px;
+      --space-2xl: 48px;
+
+      /* Touch Targets */
+      --touch-sm: 44px;
+      --touch-md: 56px;
+      --touch-lg: 72px;
+
+      /* Easing (Apple standard) */
+      --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+      --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    body {
+      font-family: var(--font-display);
+      background: linear-gradient(135deg, #5a6b6d 0%, #8b9b9d 100%);
+      color: white;
+      min-height: 100vh;
+      padding-bottom: 100px;
+      transition: background 0.6s var(--ease-ios);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      position: relative;
+    }
+
+    /* Background States - Soft, Calming */
+    body.bg-pitch { background: linear-gradient(135deg, var(--lavender-dark) 0%, var(--lavender-light) 100%); }
+    body.bg-notched { background: linear-gradient(135deg, var(--sage-dark) 0%, var(--sage-light) 100%); }
+    body.bg-residual { background: linear-gradient(135deg, var(--slate-dark) 0%, var(--slate-light) 100%); }
+    body.bg-masking { background: linear-gradient(135deg, var(--cream-dark) 0%, var(--cream-light) 100%); }
+    body.bg-enrichment { background: linear-gradient(135deg, var(--clay-dark) 0%, var(--clay-light) 100%); }
+    body.bg-sleep { background: linear-gradient(135deg, #4a5568 0%, #718096 100%); }
+    body.bg-logger { background: linear-gradient(135deg, #6b7280 0%, #9ca3af 100%); }
+
+    /* Animated Sound Wave Background */
+    .wave-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 1;
+      pointer-events: none;
+    }
+
+    .wave-background path {
+      transition: stroke 0.8s var(--ease-ios);
+    }
+
+    .wave {
+      animation: wave-flow 20s linear infinite;
+    }
+
+    .wave-2 {
+      animation: wave-flow 25s linear infinite reverse;
+    }
+
+    .wave-3 {
+      animation: wave-flow 30s linear infinite;
+    }
+
+    .wave-4 {
+      animation: wave-flow 35s linear infinite reverse;
+    }
+
+    @keyframes wave-flow {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    /* === ICON SYSTEM === */
+    .icon-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 20px solid white;
+      background: linear-gradient(135deg, var(--sage-dark), var(--sage-light));
+      box-shadow: var(--shadow-4pm);
+      transition: transform 0.28s var(--ease-ios), box-shadow 0.28s var(--ease-ios);
+      flex-shrink: 0;
+    }
+
+    .icon-circle svg {
+      width: 60%;
+      height: 60%;
+      fill: white;
+      stroke: white;
+      stroke-width: 2;
+    }
+
+    .icon-circle.size-sm {
+      width: 32px;
+      height: 32px;
+      border-width: 6px;
+    }
+
+    .icon-circle.size-md {
+      width: 56px;
+      height: 56px;
+      border-width: 12px;
+    }
+
+    .icon-circle.size-lg {
+      width: 88px;
+      height: 88px;
+      border-width: 20px;
+    }
+
+    .icon-circle:hover {
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 8px 12px 28px rgba(0,0,0,0.4), 0 0 24px rgba(255,255,255,0.3);
+    }
+
+    .icon-circle.active {
+      animation: pulse 2s var(--ease-ios) infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Icon Color Variants - Soft & Therapeutic */
+    .icon-sage { background: linear-gradient(135deg, var(--sage-dark), var(--sage-light)); }
+    .icon-slate { background: linear-gradient(135deg, var(--slate-dark), var(--slate-light)); }
+    .icon-lavender { background: linear-gradient(135deg, var(--lavender-dark), var(--lavender-light)); }
+    .icon-peach { background: linear-gradient(135deg, var(--peach-dark), var(--peach-light)); }
+    .icon-cream { background: linear-gradient(135deg, var(--cream-dark), var(--cream-light)); }
+    .icon-clay { background: linear-gradient(135deg, var(--clay-dark), var(--clay-light)); }
+
+    /* === SPATIAL ISLAND LAYOUT === */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-md);
+      position: relative;
+      z-index: 1;
+    }
+
+    .island {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: var(--space-xl);
+      margin-bottom: var(--space-lg);
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.28s var(--ease-ios), box-shadow 0.28s var(--ease-ios);
+    }
+
+    .island:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .island-header {
+      background: linear-gradient(135deg, rgba(255,255,255,0.25), rgba(255,255,255,0.15));
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: var(--space-2xl) var(--space-xl);
+      margin-bottom: var(--space-xl);
+      text-align: center;
+      box-shadow: var(--shadow-xl);
+    }
+
+    .island-header h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin: var(--space-md) 0 var(--space-sm) 0;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+
+    .island-header p {
+      font-size: 1.25rem;
+      opacity: 0.95;
+      margin-bottom: var(--space-sm);
+    }
+
+    .version-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.25);
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: 100px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+
+    /* === DOCK NAVIGATION === */
+    .dock {
+      position: fixed;
+      bottom: var(--space-lg);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: 32px;
+      padding: var(--space-sm);
+      display: flex;
+      gap: var(--space-xs);
+      box-shadow: var(--shadow-xl);
+      z-index: 1000;
+      max-width: calc(100vw - var(--space-xl));
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .dock::-webkit-scrollbar {
+      display: none;
+    }
+
+    .dock-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: var(--space-sm);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.28s var(--ease-ios);
+      background: transparent;
+      border: 2px solid transparent;
+      min-width: 72px;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .dock-item:hover {
+      background: rgba(255,255,255,0.15);
+      transform: translateY(-4px);
+    }
+
+    .dock-item.active {
+      background: rgba(255,255,255,0.25);
+      border-color: rgba(255,255,255,0.5);
+    }
+
+    .dock-item:active {
+      transform: scale(0.95);
+    }
+
+    .dock-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      opacity: 0.9;
+      white-space: nowrap;
+    }
+
+    /* === PREMIUM BUTTONS === */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      font-size: 1.15rem;
+      font-weight: 600;
+      padding: var(--space-md) var(--space-xl);
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      min-height: var(--touch-md);
+      min-width: 160px;
+      box-shadow: var(--shadow-md);
+      transition: all 0.28s var(--ease-ios);
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn:active::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-sage {
+      background: linear-gradient(135deg, var(--sage-dark), var(--sage-light));
+      color: white;
+    }
+
+    .btn-slate {
+      background: linear-gradient(135deg, var(--slate-dark), var(--slate-light));
+      color: white;
+    }
+
+    .btn-lavender {
+      background: linear-gradient(135deg, var(--lavender-dark), var(--lavender-light));
+      color: white;
+    }
+
+    .btn-peach {
+      background: linear-gradient(135deg, var(--peach-dark), var(--peach-light));
+      color: white;
+    }
+
+    .btn-glass {
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+      margin: var(--space-lg) 0;
+      justify-content: center;
+    }
+
+    /* === PREMIUM SLIDERS === */
+    .slider-container {
+      margin: var(--space-lg) 0;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-md);
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .slider-value {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 700;
+      padding: var(--space-sm) var(--space-lg);
+      background: rgba(255,255,255,0.25);
+      border-radius: 100px;
+      backdrop-filter: blur(10px);
+      min-width: 120px;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      background: linear-gradient(to right,
+        rgba(255,255,255,0.3) 0%,
+        rgba(255,255,255,0.3) var(--slider-progress, 50%),
+        rgba(255,255,255,0.1) var(--slider-progress, 50%),
+        rgba(255,255,255,0.1) 100%);
+      border-radius: 100px;
+      outline: none;
+      cursor: pointer;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.2);
+      transition: background 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: var(--touch-md);
+      height: var(--touch-md);
+      background: linear-gradient(135deg, white, #f0f0f0);
+      border-radius: 50%;
+      cursor: grab;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3), inset 0 -2px 4px rgba(0,0,0,0.1);
+      border: 4px solid white;
+      transition: transform 0.15s var(--ease-bounce), box-shadow 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4), 0 0 16px rgba(255,255,255,0.5);
+    }
+
+    input[type="range"]:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(0.95);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: var(--touch-md);
+      height: var(--touch-md);
+      background: linear-gradient(135deg, white, #f0f0f0);
+      border-radius: 50%;
+      cursor: grab;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      border: 4px solid white;
+      transition: transform 0.15s var(--ease-bounce);
+    }
+
+    input[type="range"]::-moz-range-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* === NEUMORPHIC INPUTS === */
+    input[type="number"],
+    select {
+      font-size: 1.25rem;
+      font-weight: 600;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      color: white;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.2);
+      transition: all 0.28s var(--ease-ios);
+      outline: none;
+      min-width: 120px;
+      text-align: center;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: rgba(255,255,255,0.6);
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.2), 0 0 20px rgba(255,255,255,0.3);
+      transform: translateY(-2px);
+    }
+
+    select {
+      cursor: pointer;
+      text-align: left;
+      min-width: 200px;
+    }
+
+    option {
+      background: rgba(0,0,0,0.9);
+      color: white;
+      padding: var(--space-sm);
+    }
+
+    /* === RADIO BUTTONS === */
+    .radio-group {
+      display: flex;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+      margin: var(--space-md) 0;
+    }
+
+    .radio-label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-md) var(--space-lg);
+      background: rgba(255,255,255,0.15);
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 100px;
+      cursor: pointer;
+      transition: all 0.28s var(--ease-ios);
+      font-weight: 600;
+      font-size: 1.1rem;
+      min-height: var(--touch-sm);
+    }
+
+    .radio-label:hover {
+      background: rgba(255,255,255,0.25);
+      transform: translateY(-2px);
+    }
+
+    .radio-label input[type="radio"] {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 3px solid white;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.28s var(--ease-ios);
+      position: relative;
+    }
+
+    .radio-label input[type="radio"]:checked {
+      background: white;
+      box-shadow: inset 0 0 0 4px var(--amethyst-light), 0 0 12px rgba(255,255,255,0.6);
+    }
+
+    .radio-label:has(input:checked) {
+      background: rgba(255,255,255,0.3);
+      border-color: white;
+    }
+
+    /* === CONTENT PANELS === */
+    .panel {
+      display: none;
+      animation: slideInRight 0.4s var(--ease-ios);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* === ALERT BOXES === */
+    .alert {
+      background: linear-gradient(135deg, var(--cream-dark), var(--cream-light));
+      border: 3px solid rgba(255,255,255,0.4);
+      padding: var(--space-lg);
+      border-radius: 20px;
+      margin: var(--space-lg) 0;
+      box-shadow: var(--shadow-md);
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    .alert strong {
+      display: block;
+      font-size: 1.25rem;
+      margin-bottom: var(--space-sm);
+    }
+
+    .success-box {
+      background: linear-gradient(135deg, var(--sage-dark), var(--sage-light));
+      border: 3px solid rgba(255,255,255,0.4);
+      padding: var(--space-lg);
+      border-radius: 20px;
+      margin: var(--space-lg) 0;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* === THERAPY CARDS === */
+    .therapy-card {
+      background: rgba(0,0,0,0.2);
+      backdrop-filter: blur(10px);
+      padding: var(--space-xl);
+      border-radius: 20px;
+      margin: var(--space-lg) 0;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+
+    .therapy-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: var(--space-md);
+      font-weight: 700;
+    }
+
+    .therapy-card p {
+      font-size: 1.15rem;
+      line-height: 1.6;
+      margin-bottom: var(--space-sm);
+      opacity: 0.95;
+    }
+
+    /* === TIMER DISPLAY === */
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 4rem;
+      font-weight: 800;
+      text-align: center;
+      margin: var(--space-xl) 0;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    /* === CIRCULAR PROGRESS === */
+    .progress-ring {
+      width: 200px;
+      height: 200px;
+      margin: var(--space-xl) auto;
+      position: relative;
+    }
+
+    .progress-ring svg {
+      transform: rotate(-90deg);
+    }
+
+    .progress-ring-circle {
+      fill: transparent;
+      stroke: rgba(255,255,255,0.2);
+      stroke-width: 12;
+    }
+
+    .progress-ring-progress {
+      fill: transparent;
+      stroke: white;
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-dasharray: 565.48;
+      stroke-dashoffset: 565.48;
+      transition: stroke-dashoffset 0.35s;
+    }
+
+    .progress-ring-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-mono);
+      font-size: 2.5rem;
+      font-weight: 800;
+    }
+
+    /* === TIPS === */
+    .tips {
+      font-size: 1.05rem;
+      opacity: 0.85;
+      margin: var(--space-md) 0;
+      padding: var(--space-md);
+      background: rgba(0,0,0,0.2);
+      border-radius: 12px;
+      border-left: 4px solid rgba(255,255,255,0.5);
+    }
+
+    /* === STATUS TEXT === */
+    .status {
+      font-size: 1.2rem;
+      font-weight: 600;
+      text-align: center;
+      padding: var(--space-lg);
+      margin: var(--space-lg) 0;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* === ICON LEGEND === */
+    .legend {
+      position: fixed;
+      top: var(--space-lg);
+      right: var(--space-lg);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-lg);
+      z-index: 999;
+      max-width: 280px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease-ios);
+    }
+
+    .legend.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-sm);
+      font-size: 0.95rem;
+    }
+
+    .legend-toggle {
+      position: fixed;
+      top: var(--space-lg);
+      right: var(--space-lg);
+      z-index: 1000;
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 640px) {
+      .island {
+        padding: var(--space-lg);
+        border-radius: 20px;
+      }
+
+      .island-header h1 {
+        font-size: 2rem;
+      }
+
+      .timer-display {
+        font-size: 3rem;
+      }
+
+      .btn {
+        min-width: 140px;
+        font-size: 1.05rem;
+      }
+
+      .legend {
+        top: auto;
+        bottom: 120px;
+        right: var(--space-md);
+        max-width: 240px;
+      }
+    }
+
+    /* === TOOLTIPS === */
+    .help-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      border: 2px solid rgba(255,255,255,0.5);
+      cursor: help;
+      margin-left: var(--space-xs);
+      transition: all 0.28s var(--ease-ios);
+      position: relative;
+    }
+
+    .help-icon:hover {
+      background: rgba(255,255,255,0.4);
+      transform: scale(1.15);
+    }
+
+    .help-icon svg {
+      width: 14px;
+      height: 14px;
+      fill: white;
+    }
+
+    .tooltip {
+      position: absolute;
+      bottom: calc(100% + 12px);
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      background: rgba(0,0,0,0.95);
+      color: white;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 12px;
+      font-size: 1rem;
+      line-height: 1.5;
+      white-space: normal;
+      max-width: 280px;
+      width: max-content;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      transition: all 0.28s var(--ease-ios);
+      box-shadow: var(--shadow-xl);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .tooltip::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 8px solid rgba(0,0,0,0.95);
+    }
+
+    .help-icon:hover .tooltip,
+    .help-icon.active .tooltip {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+      pointer-events: all;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: var(--space-md);
+    }
+
+    @media (max-width: 640px) {
+      .tooltip {
+        max-width: 220px;
+        font-size: 0.95rem;
+        padding: var(--space-sm) var(--space-md);
+      }
+    }
+
+    /* === UTILITY === */
+    .hidden {
+      display: none !important;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .mt-lg {
+      margin-top: var(--space-lg);
+    }
+
+    .mb-lg {
+      margin-bottom: var(--space-lg);
+    }
+  </style>
+</head>
+<body class="bg-pitch">
+  <!-- Animated Sound Wave Background -->
+  <svg class="wave-background" id="waveBackground" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- Lavender gradients for Pitch Matching - 30% brighter -->
+      <linearGradient id="wave-lavender-1" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:rgba(181,179,200,0.55);stop-opacity:1" />
+        <stop offset="50%" style="stop-color:rgba(181,179,200,0.8);stop-opacity:1" />
+        <stop offset="100%" style="stop-color:rgba(181,179,200,0.55);stop-opacity:1" />
+      </linearGradient>
+      <linearGradient id="wave-lavender-2" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:rgba(139,137,164,0.45);stop-opacity:1" />
+        <stop offset="50%" style="stop-color:rgba(139,137,164,0.7);stop-opacity:1" />
+        <stop offset="100%" style="stop-color:rgba(139,137,164,0.45);stop-opacity:1" />
+      </linearGradient>
+
+      <!-- Sage gradients for Notched Sound - 30% brighter -->
+      <linearGradient id="wave-sage-1" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:rgba(168,181,167,0.55);stop-opacity:1" />
+        <stop offset="50%" style="stop-color:rgba(168,181,167,0.8);stop-opacity:1" />
+        <stop offset="100%" style="stop-color:rgba(168,181,167,0.55);stop-opacity:1" />
+      </linearGradient>
+      <linearGradient id="wave-sage-2" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:rgba(107,125,106,0.45);stop-opacity:1" />
+        <stop offset="50%" style="stop-color:rgba(107,125,106,0.7);stop-opacity:1" />
+        <stop offset="100%" style="stop-color:rgba(107,125,106,0.45);stop-opacity:1" />
+      </linearGradient>
+
+      <!-- Slate gradients for Residual Inhibition - 30% brighter -->
+      <linearGradient id="wave-slate-1" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:rgba(140,165,184,0.55);stop-opacity:1" />
+        <stop offset="50%" style="stop-color:rgba(140,165,184,0.8);stop-opacity:1" />
+        <stop offset="100%" style="stop-color:rgba(140,165,184,0.55);stop-opacity:1" />
+      </linearGradient>
+      <linearGradient id="wave-slate-2" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:rgba(91,109,122,0.45);stop-opacity:1" />
+        <stop offset="50%" style="stop-color:rgba(91,109,122,0.7);stop-opacity:1" />
+        <stop offset="100%" style="stop-color:rgba(91,109,122,0.45);stop-opacity:1" />
+      </linearGradient>
+
+      <!-- Cream gradients for Progressive Masking - 30% brighter -->
+      <linearGradient id="wave-cream-1" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:rgba(212,197,163,0.55);stop-opacity:1" />
+        <stop offset="50%" style="stop-color:rgba(212,197,163,0.8);stop-opacity:1" />
+        <stop offset="100%" style="stop-color:rgba(212,197,163,0.55);stop-opacity:1" />
+      </linearGradient>
+      <linearGradient id="wave-cream-2" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:rgba(181,160,126,0.45);stop-opacity:1" />
+        <stop offset="50%" style="stop-color:rgba(181,160,126,0.7);stop-opacity:1" />
+        <stop offset="100%" style="stop-color:rgba(181,160,126,0.45);stop-opacity:1" />
+      </linearGradient>
+
+      <!-- Clay gradients for Sound Enrichment - 30% brighter -->
+      <linearGradient id="wave-clay-1" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:rgba(196,181,165,0.55);stop-opacity:1" />
+        <stop offset="50%" style="stop-color:rgba(196,181,165,0.8);stop-opacity:1" />
+        <stop offset="100%" style="stop-color:rgba(196,181,165,0.55);stop-opacity:1" />
+      </linearGradient>
+      <linearGradient id="wave-clay-2" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:rgba(157,139,122,0.45);stop-opacity:1" />
+        <stop offset="50%" style="stop-color:rgba(157,139,122,0.7);stop-opacity:1" />
+        <stop offset="100%" style="stop-color:rgba(157,139,122,0.45);stop-opacity:1" />
+      </linearGradient>
+
+      <!-- Sleep/Night gradients - Deep blue-gray -->
+      <linearGradient id="wave-sleep-1" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:rgba(113,128,150,0.55);stop-opacity:1" />
+        <stop offset="50%" style="stop-color:rgba(113,128,150,0.8);stop-opacity:1" />
+        <stop offset="100%" style="stop-color:rgba(113,128,150,0.55);stop-opacity:1" />
+      </linearGradient>
+      <linearGradient id="wave-sleep-2" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:rgba(74,85,104,0.45);stop-opacity:1" />
+        <stop offset="50%" style="stop-color:rgba(74,85,104,0.7);stop-opacity:1" />
+        <stop offset="100%" style="stop-color:rgba(74,85,104,0.45);stop-opacity:1" />
+      </linearGradient>
+
+      <!-- Gray gradients for Logger - 30% brighter -->
+      <linearGradient id="wave-gray-1" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:rgba(156,163,175,0.55);stop-opacity:1" />
+        <stop offset="50%" style="stop-color:rgba(156,163,175,0.8);stop-opacity:1" />
+        <stop offset="100%" style="stop-color:rgba(156,163,175,0.55);stop-opacity:1" />
+      </linearGradient>
+      <linearGradient id="wave-gray-2" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:rgba(107,114,128,0.45);stop-opacity:1" />
+        <stop offset="50%" style="stop-color:rgba(107,114,128,0.7);stop-opacity:1" />
+        <stop offset="100%" style="stop-color:rgba(107,114,128,0.45);stop-opacity:1" />
+      </linearGradient>
+    </defs>
+
+    <!-- Wave 1: Slow, gentle -->
+    <g class="wave">
+      <path class="wave-path-1" d="M0,400 Q360,350 720,400 T1440,400 T2160,400" stroke="url(#wave-lavender-1)" stroke-width="4" fill="none" opacity="0.6"/>
+      <path class="wave-path-1" d="M0,420 Q360,370 720,420 T1440,420 T2160,420" stroke="url(#wave-lavender-1)" stroke-width="3" fill="none" opacity="0.5"/>
+    </g>
+
+    <!-- Wave 2: Medium speed -->
+    <g class="wave-2">
+      <path class="wave-path-2" d="M0,300 Q400,250 800,300 T1600,300 T2400,300" stroke="url(#wave-lavender-2)" stroke-width="3.5" fill="none" opacity="0.7"/>
+      <path class="wave-path-2" d="M0,320 Q400,270 800,320 T1600,320 T2400,320" stroke="url(#wave-lavender-2)" stroke-width="2.5" fill="none" opacity="0.55"/>
+    </g>
+
+    <!-- Wave 3: Slower, deeper -->
+    <g class="wave-3">
+      <path class="wave-path-1" d="M0,500 Q450,460 900,500 T1800,500 T2700,500" stroke="url(#wave-lavender-1)" stroke-width="3" fill="none" opacity="0.5"/>
+      <path class="wave-path-1" d="M0,520 Q450,480 900,520 T1800,520 T2700,520" stroke="url(#wave-lavender-1)" stroke-width="2.5" fill="none" opacity="0.45"/>
+    </g>
+
+    <!-- Wave 4: Subtle, fast -->
+    <g class="wave-4">
+      <path class="wave-path-2" d="M0,200 Q320,170 640,200 T1280,200 T1920,200" stroke="url(#wave-lavender-2)" stroke-width="2.5" fill="none" opacity="0.6"/>
+      <path class="wave-path-2" d="M0,215 Q320,185 640,215 T1280,215 T1920,215" stroke="url(#wave-lavender-2)" stroke-width="2" fill="none" opacity="0.5"/>
+    </g>
+
+    <!-- Wave 5: Very slow, ambient -->
+    <g class="wave">
+      <path class="wave-path-1" d="M0,600 Q500,570 1000,600 T2000,600 T3000,600" stroke="url(#wave-lavender-1)" stroke-width="3.5" fill="none" opacity="0.4"/>
+    </g>
+
+    <!-- Wave 6: Gentle ripple -->
+    <g class="wave-3">
+      <path class="wave-path-2" d="M0,250 Q380,230 760,250 T1520,250 T2280,250" stroke="url(#wave-lavender-2)" stroke-width="2.8" fill="none" opacity="0.55"/>
+    </g>
+
+    <!-- Wave 7: Upper flow -->
+    <g class="wave-2">
+      <path class="wave-path-1" d="M0,150 Q350,120 700,150 T1400,150 T2100,150" stroke="url(#wave-lavender-1)" stroke-width="3" fill="none" opacity="0.6"/>
+      <path class="wave-path-1" d="M0,170 Q350,140 700,170 T1400,170 T2100,170" stroke="url(#wave-lavender-1)" stroke-width="2" fill="none" opacity="0.5"/>
+    </g>
+
+    <!-- Wave 8: Mid-lower wave -->
+    <g class="wave-4">
+      <path class="wave-path-2" d="M0,450 Q420,410 840,450 T1680,450 T2520,450" stroke="url(#wave-lavender-2)" stroke-width="3.5" fill="none" opacity="0.65"/>
+    </g>
+
+    <!-- Wave 9: Deep slow -->
+    <g class="wave">
+      <path class="wave-path-1" d="M0,650 Q550,620 1100,650 T2200,650 T3300,650" stroke="url(#wave-lavender-1)" stroke-width="4" fill="none" opacity="0.5"/>
+    </g>
+
+    <!-- Wave 10: Mid-high ripple -->
+    <g class="wave-3">
+      <path class="wave-path-2" d="M0,350 Q390,320 780,350 T1560,350 T2340,350" stroke="url(#wave-lavender-2)" stroke-width="2.5" fill="none" opacity="0.6"/>
+    </g>
+
+    <!-- Wave 11: Fast upper -->
+    <g class="wave-4">
+      <path class="wave-path-1" d="M0,180 Q310,150 620,180 T1240,180 T1860,180" stroke="url(#wave-lavender-1)" stroke-width="2" fill="none" opacity="0.55"/>
+    </g>
+
+    <!-- Wave 12: Lower ambient -->
+    <g class="wave-2">
+      <path class="wave-path-2" d="M0,550 Q470,520 940,550 T1880,550 T2820,550" stroke="url(#wave-lavender-2)" stroke-width="3" fill="none" opacity="0.5"/>
+    </g>
+  </svg>
+
+  <div class="container">
+    <!-- Header Island -->
+    <div class="island-header">
+      <div class="icon-circle size-lg icon-lavender">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M9 18V5l12-2v13M9 13c0 1.66-1.34 3-3 3s-3-1.34-3-3 1.34-3 3-3 3 1.34 3 3z"/>
+        </svg>
+      </div>
+      <h1>Tinnitus Therapy Suite</h1>
+      <p>Advanced therapeutic tools for tinnitus management</p>
+      <span class="version-badge">V3.0 - Premium Edition</span>
+    </div>
+
+    <!-- Pitch Matching Panel -->
+    <div id="pitch" class="panel active">
+      <div class="island">
+        <h2 style="font-size: 1.75rem; margin-bottom: var(--space-lg); display: flex; align-items: center; gap: var(--space-md);">
+          <div class="icon-circle size-md icon-lavender">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+          Pitch Matching
+        </h2>
+
+        <p style="font-size: 1.15rem; margin-bottom: var(--space-lg); opacity: 0.95;">
+          Find your tinnitus frequency first - this is the foundation for all therapy modes.
+        </p>
+
+        <div class="alert">
+          <strong>Safety First</strong>
+          Start with LOW volume. Stop immediately if you experience discomfort.
+        </div>
+
+        <div style="margin: var(--space-xl) 0;">
+          <div class="field-label">
+            Which ear has tinnitus?
+            <div class="help-icon">
+              <svg viewBox="0 0 24 24" fill="white">
+                <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"/>
+                <text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="white">?</text>
+              </svg>
+              <div class="tooltip">This tells the app where to play the test tones. Choose "Both Ears" if you're not sure.</div>
+            </div>
+          </div>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="ear" value="both" checked />
+              <span>Both Ears</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="ear" value="left" />
+              <span>Left Ear</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="ear" value="right" />
+              <span>Right Ear</span>
+            </label>
+          </div>
+        </div>
+
+        <div style="margin: var(--space-xl) 0;">
+          <div class="field-label">
+            Sound Type
+            <div class="help-icon">
+              <svg viewBox="0 0 24 24" fill="white">
+                <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"/>
+                <text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="white">?</text>
+              </svg>
+              <div class="tooltip">Most people hear a pure tone (like a whistle). If yours sounds more electrical or buzzing, try the square wave.</div>
+            </div>
+          </div>
+          <select id="waveformSelect">
+            <option value="sine">Pure Tone (Most Common)</option>
+            <option value="square">Buzzing/Electrical</option>
+          </select>
+        </div>
+
+        <div class="slider-container">
+          <div class="slider-label">
+            <span style="display: flex; align-items: center; gap: var(--space-xs);">
+              Frequency
+              <div class="help-icon">
+                <svg viewBox="0 0 24 24" fill="white">
+                  <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"/>
+                  <text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="white">?</text>
+                </svg>
+                <div class="tooltip">This is the pitch of the sound. Drag the slider left for lower pitches, right for higher pitches. Try to match your tinnitus sound.</div>
+              </div>
+            </span>
+            <span class="slider-value"><span id="freqLabel">4000</span> Hz</span>
+          </div>
+          <input type="range" id="freqSlider" min="2500" max="8500" step="50" value="4000" />
+          <p class="tips">Range: 2500-8500 Hz · Steps: 50 Hz</p>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-glass" id="backBtn">
+            <span>◀ -250 Hz</span>
+          </button>
+          <button class="btn btn-glass" id="nextBtn">
+            <span>+250 Hz ▶</span>
+          </button>
+        </div>
+
+        <div class="slider-container">
+          <div class="slider-label">
+            <span style="display: flex; align-items: center; gap: var(--space-xs);">
+              Volume
+              <div class="help-icon">
+                <svg viewBox="0 0 24 24" fill="white">
+                  <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"/>
+                  <text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="white">?</text>
+                </svg>
+                <div class="tooltip">Control how loud the test tone is. ALWAYS start with a low volume and increase slowly. Loud sounds can make tinnitus worse!</div>
+              </div>
+            </span>
+            <span class="slider-value" id="volLabel">5%</span>
+          </div>
+          <input type="range" id="gainSlider" min="0" max="0.5" step="0.01" value="0.05" />
+          <p class="tips">Start LOW and increase gradually</p>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-lavender" id="toggleTone">
+            <div class="icon-circle size-sm icon-sage">
+              <svg viewBox="0 0 24 24" fill="white">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </div>
+            <span>Start Tone</span>
+          </button>
+          <button class="btn btn-peach" id="stopTone">
+            <div class="icon-circle size-sm icon-peach">
+              <svg viewBox="0 0 24 24" fill="white">
+                <rect x="6" y="6" width="12" height="12"/>
+              </svg>
+            </div>
+            <span>Stop</span>
+          </button>
+        </div>
+
+        <div class="status" id="statusText"></div>
+
+        <div class="success-box mt-lg">
+          <h3 style="font-size: 1.4rem; margin-bottom: var(--space-md);">Found your frequency?</h3>
+          <div style="display: flex; gap: var(--space-md); align-items: center; flex-wrap: wrap; justify-content: center;">
+            <input type="number" id="savedFreq" placeholder="e.g., 4250" style="width: 140px;" />
+            <span style="font-size: 1.15rem; font-weight: 600;">Hz</span>
+            <button class="btn btn-sage" id="saveFreqBtn">
+              <span>Save My Frequency</span>
+            </button>
+          </div>
+          <p id="savedFreqDisplay" style="font-weight: 600; margin-top: var(--space-md); font-size: 1.2rem; text-align: center;"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notched Sound Therapy Panel -->
+    <div id="notched" class="panel">
+      <div class="island">
+        <h2 style="font-size: 1.75rem; margin-bottom: var(--space-lg); display: flex; align-items: center; gap: var(--space-md);">
+          <div class="icon-circle size-md icon-sage">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            </svg>
+          </div>
+          Notched Sound Therapy
+        </h2>
+
+        <div class="therapy-card">
+          <h3>What is Notched Therapy?</h3>
+          <p>Research shows that listening to sounds with your tinnitus frequency "notched out" (removed) can reduce tinnitus intensity over time. The brain learns to reduce activity at that frequency.</p>
+          <p><strong>How it works:</strong> We play soothing cricket sounds but remove frequencies around your tinnitus pitch. Listen daily for 15-30 minutes.</p>
+        </div>
+
+        <div style="margin: var(--space-xl) 0;">
+          <div class="field-label">
+            Your Tinnitus Frequency
+            <div class="help-icon">
+              <svg viewBox="0 0 24 24" fill="white">
+                <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"/>
+                <text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="white">?</text>
+              </svg>
+              <div class="tooltip">Enter the frequency you matched in the Pitch Matching tab. This is the sound we'll "notch out" from the therapy.</div>
+            </div>
+          </div>
+          <input type="number" id="notchedFreq" placeholder="Enter frequency" value="4250" style="width: 160px;" />
+          <span style="font-size: 1.15rem; font-weight: 600; margin-left: var(--space-sm);">Hz</span>
+          <p class="tips">Use the frequency you found in Pitch Matching</p>
+        </div>
+
+        <div style="margin: var(--space-xl) 0;">
+          <div class="field-label">
+            Notch Width
+            <div class="help-icon">
+              <svg viewBox="0 0 24 24" fill="white">
+                <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"/>
+                <text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="white">?</text>
+              </svg>
+              <div class="tooltip">This controls how much of the sound around your tinnitus frequency gets removed. Medium is best for most people.</div>
+            </div>
+          </div>
+          <select id="notchWidth">
+            <option value="narrow">Narrow (±250 Hz)</option>
+            <option value="medium" selected>Medium (±500 Hz)</option>
+            <option value="wide">Wide (±1000 Hz)</option>
+          </select>
+          <p class="tips">Medium width recommended for most people</p>
+        </div>
+
+        <div class="slider-container">
+          <div class="slider-label">
+            <span>Cricket Volume</span>
+            <span class="slider-value" id="cricketVolLabel">15%</span>
+          </div>
+          <input type="range" id="cricketVolume" min="0" max="0.5" step="0.01" value="0.15" />
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-sage" id="startNotched">
+            <div class="icon-circle size-sm icon-sage">
+              <svg viewBox="0 0 24 24" fill="white">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </div>
+            <span>Start Cricket Therapy</span>
+          </button>
+          <button class="btn btn-peach" id="stopNotched">
+            <div class="icon-circle size-sm icon-peach">
+              <svg viewBox="0 0 24 24" fill="white">
+                <rect x="6" y="6" width="12" height="12"/>
+              </svg>
+            </div>
+            <span>Stop</span>
+          </button>
+        </div>
+
+        <div class="status" id="notchedStatus"></div>
+
+        <p class="tips mt-lg">
+          <strong>Recommended:</strong> Listen for 15-30 minutes daily. Studies show improvement after 4-12 weeks of consistent use.
+        </p>
+      </div>
+    </div>
+
+    <!-- Residual Inhibition Panel -->
+    <div id="residual" class="panel">
+      <div class="island">
+        <h2 style="font-size: 1.75rem; margin-bottom: var(--space-lg); display: flex; align-items: center; gap: var(--space-md);">
+          <div class="icon-circle size-md icon-slate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          Residual Inhibition Testing
+        </h2>
+
+        <div class="therapy-card">
+          <h3>What is Residual Inhibition?</h3>
+          <p>Many people experience temporary relief after listening to their tinnitus frequency for 30-60 seconds. This is called residual inhibition (RI).</p>
+          <p><strong>This test:</strong> Plays your tinnitus tone, then times how long your relief lasts. Track your progress over time!</p>
+        </div>
+
+        <div style="margin: var(--space-xl) 0;">
+          <div class="field-label">
+            Your Tinnitus Frequency
+            <div class="help-icon">
+              <svg viewBox="0 0 24 24" fill="white">
+                <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"/>
+                <text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="white">?</text>
+              </svg>
+              <div class="tooltip">The frequency you matched earlier. We'll play this tone for a minute, then see if your tinnitus gets quieter temporarily.</div>
+            </div>
+          </div>
+          <input type="number" id="riFreq" placeholder="Enter frequency" value="4250" style="width: 160px;" />
+          <span style="font-size: 1.15rem; font-weight: 600; margin-left: var(--space-sm);">Hz</span>
+        </div>
+
+        <div style="margin: var(--space-xl) 0;">
+          <div class="field-label">
+            Exposure Duration
+            <div class="help-icon">
+              <svg viewBox="0 0 24 24" fill="white">
+                <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"/>
+                <text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="white">?</text>
+              </svg>
+              <div class="tooltip">How long the test tone plays. 60 seconds works best for most people. The longer you listen, the more relief you might get.</div>
+            </div>
+          </div>
+          <select id="riDuration">
+            <option value="30">30 seconds</option>
+            <option value="60" selected>60 seconds (recommended)</option>
+            <option value="90">90 seconds</option>
+          </select>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-slate" id="startRI">
+            <div class="icon-circle size-sm icon-slate">
+              <svg viewBox="0 0 24 24" fill="white">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </div>
+            <span>Start RI Test</span>
+          </button>
+          <button class="btn btn-peach" id="stopRI">
+            <div class="icon-circle size-sm icon-peach">
+              <svg viewBox="0 0 24 24" fill="white">
+                <rect x="6" y="6" width="12" height="12"/>
+              </svg>
+            </div>
+            <span>Stop</span>
+          </button>
+        </div>
+
+        <div class="progress-ring hidden" id="riProgressRing">
+          <svg width="200" height="200">
+            <circle class="progress-ring-circle" cx="100" cy="100" r="90"/>
+            <circle class="progress-ring-progress" id="riProgressCircle" cx="100" cy="100" r="90"/>
+          </svg>
+          <div class="progress-ring-text" id="riTimer">00:00</div>
+        </div>
+
+        <div class="status" id="riStatus"></div>
+
+        <div id="riReliefSection" class="hidden">
+          <div class="success-box">
+            <h3 style="font-size: 1.4rem; margin-bottom: var(--space-md);">Did you experience relief?</h3>
+            <div class="btn-group">
+              <button class="btn btn-sage" id="riYes">
+                <span>Yes, I feel relief</span>
+              </button>
+              <button class="btn btn-glass" id="riNo">
+                <span>No relief</span>
+              </button>
+            </div>
+
+            <div id="riReliefTimer" class="hidden mt-lg">
+              <p style="font-size: 1.2rem; font-weight: 600; text-align: center; margin-bottom: var(--space-md);">Relief Timer: How long does it last?</p>
+              <div class="timer-display" id="reliefDuration">00:00</div>
+              <div style="text-align: center;">
+                <button class="btn btn-peach" id="reliefEnded">
+                  <span>My Relief Ended</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="riResults" class="mt-lg"></div>
+      </div>
+    </div>
+
+    <!-- Progressive Masking Panel -->
+    <div id="masking" class="panel">
+      <div class="island">
+        <h2 style="font-size: 1.75rem; margin-bottom: var(--space-lg); display: flex; align-items: center; gap: var(--space-md);">
+          <div class="icon-circle size-md icon-cream">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+            </svg>
+          </div>
+          Progressive Masking
+        </h2>
+
+        <div class="therapy-card">
+          <h3>What is Progressive Masking?</h3>
+          <p>This therapy gradually reduces masking sound volume over weeks, training your brain to habituate to tinnitus.</p>
+          <p><strong>Protocol:</strong> Start with crickets slightly louder than your tinnitus. Each week, reduce volume by 10%. By week 10, your brain should be less reactive to tinnitus.</p>
+        </div>
+
+        <div style="margin: var(--space-xl) 0;">
+          <div class="field-label">
+            Current Week
+            <div class="help-icon">
+              <svg viewBox="0 0 24 24" fill="white">
+                <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"/>
+                <text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="white">?</text>
+              </svg>
+              <div class="tooltip">This 10-week program slowly reduces the masking volume. Each week the sound gets quieter, training your brain to adapt.</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: var(--space-md);">
+            <input type="number" id="maskingWeek" min="1" max="10" value="1" style="width: 80px;" />
+            <span style="font-size: 1.15rem; font-weight: 600;">/ 10 weeks</span>
+          </div>
+        </div>
+
+        <div class="slider-container">
+          <div class="slider-label">
+            <span style="display: flex; align-items: center; gap: var(--space-xs);">
+              Starting Volume (Week 1)
+              <div class="help-icon">
+                <svg viewBox="0 0 24 24" fill="white">
+                  <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"/>
+                  <text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="white">?</text>
+                </svg>
+                <div class="tooltip">Set this slightly louder than your tinnitus. The app will automatically reduce it by 10% each week.</div>
+              </div>
+            </span>
+            <span class="slider-value" id="maskingStartLabel">25%</span>
+          </div>
+          <input type="range" id="maskingStartVolume" min="0" max="0.5" step="0.01" value="0.25" />
+          <p class="tips">Set this louder than your tinnitus</p>
+        </div>
+
+        <div style="text-align: center; margin: var(--space-xl) 0;">
+          <div style="font-size: 1.15rem; opacity: 0.9; margin-bottom: var(--space-sm);">Current Target Volume</div>
+          <div class="slider-value" style="display: inline-block; font-size: 2rem;" id="currentMaskingVolume">0.25</div>
+          <p class="tips">Automatically decreases 10% each week</p>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-cream" id="startMasking">
+            <div class="icon-circle size-sm icon-cream">
+              <svg viewBox="0 0 24 24" fill="white">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </div>
+            <span>Start Masking Session</span>
+          </button>
+          <button class="btn btn-peach" id="stopMasking">
+            <div class="icon-circle size-sm icon-peach">
+              <svg viewBox="0 0 24 24" fill="white">
+                <rect x="6" y="6" width="12" height="12"/>
+              </svg>
+            </div>
+            <span>Stop</span>
+          </button>
+        </div>
+
+        <div class="btn-group mt-lg">
+          <button class="btn btn-glass" id="prevWeek">
+            <span>◀ Previous Week</span>
+          </button>
+          <button class="btn btn-glass" id="nextWeek">
+            <span>Next Week ▶</span>
+          </button>
+        </div>
+
+        <div class="status" id="maskingStatus"></div>
+
+        <div style="margin-top: var(--space-xl);">
+          <div style="height: 24px; background: rgba(255,255,255,0.2); border-radius: 100px; overflow: hidden; box-shadow: inset 0 2px 8px rgba(0,0,0,0.2);">
+            <div id="maskingProgress" style="height: 100%; background: linear-gradient(90deg, var(--cream-dark), var(--cream-light)); border-radius: 100px; width: 10%; transition: width 0.4s var(--ease-ios);"></div>
+          </div>
+          <p style="text-align: center; margin-top: var(--space-md); font-size: 1.1rem; font-weight: 600;">
+            Week <span id="progressWeek">1</span> of 10 · <span id="progressPercent">10</span>% complete
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sound Enrichment Panel -->
+    <div id="enrichment" class="panel">
+      <div class="island">
+        <h2 style="font-size: 1.75rem; margin-bottom: var(--space-lg); display: flex; align-items: center; gap: var(--space-md);">
+          <div class="icon-circle size-md icon-lavender">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M9 18V5l12-2v13M9 13c0 1.66-1.34 3-3 3s-3-1.34-3-3 1.34-3 3-3 3 1.34 3 3z"/>
+            </svg>
+          </div>
+          Sound Enrichment Therapy
+        </h2>
+
+        <div class="therapy-card">
+          <h3>What is Sound Enrichment?</h3>
+          <p>Playing sounds slightly BELOW your tinnitus frequency can help with habituation and neural reorganization.</p>
+          <p><strong>Based on research:</strong> Your friend noticed she hears changes below her tone but not above. This therapy targets those frequencies.</p>
+        </div>
+
+        <div style="margin: var(--space-xl) 0;">
+          <div class="field-label">
+            Your Tinnitus Frequency
+            <div class="help-icon">
+              <svg viewBox="0 0 24 24" fill="white">
+                <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"/>
+                <text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="white">?</text>
+              </svg>
+              <div class="tooltip">Your matched tinnitus frequency. We'll use this to calculate which frequency to play below it.</div>
+            </div>
+          </div>
+          <input type="number" id="enrichFreq" placeholder="Enter frequency" value="4250" style="width: 160px;" />
+          <span style="font-size: 1.15rem; font-weight: 600; margin-left: var(--space-sm);">Hz</span>
+        </div>
+
+        <div style="margin: var(--space-xl) 0;">
+          <div class="field-label">
+            Frequency Offset
+            <div class="help-icon">
+              <svg viewBox="0 0 24 24" fill="white">
+                <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"/>
+                <text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="white">?</text>
+              </svg>
+              <div class="tooltip">How far below your tinnitus frequency to play the sound. Research shows playing sounds below (not at) your tinnitus pitch can help.</div>
+            </div>
+          </div>
+          <select id="enrichOffset">
+            <option value="250">250 Hz below (gentle)</option>
+            <option value="500" selected>500 Hz below (moderate)</option>
+            <option value="1000">1000 Hz below (strong)</option>
+          </select>
+        </div>
+
+        <div style="text-align: center; margin: var(--space-xl) 0;">
+          <div style="font-size: 1.15rem; opacity: 0.9; margin-bottom: var(--space-sm);">Target Frequency</div>
+          <div class="slider-value" style="display: inline-block; font-size: 2rem;" id="enrichTargetFreq">3750 Hz</div>
+          <p class="tips">Playing this frequency to stimulate habituation</p>
+        </div>
+
+        <div class="slider-container">
+          <div class="slider-label">
+            <span>Volume</span>
+            <span class="slider-value" id="enrichVolLabel">10%</span>
+          </div>
+          <input type="range" id="enrichVolume" min="0" max="0.3" step="0.01" value="0.10" />
+        </div>
+
+        <div style="margin: var(--space-xl) 0;">
+          <div style="font-size: 1.25rem; font-weight: 600; margin-bottom: var(--space-md);">Sound Type</div>
+          <select id="enrichType">
+            <option value="tone">Pure Tone</option>
+            <option value="narrownoise" selected>Narrow Band Noise</option>
+          </select>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-lavender" id="startEnrich">
+            <div class="icon-circle size-sm icon-lavender">
+              <svg viewBox="0 0 24 24" fill="white">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </div>
+            <span>Start Enrichment</span>
+          </button>
+          <button class="btn btn-peach" id="stopEnrich">
+            <div class="icon-circle size-sm icon-peach">
+              <svg viewBox="0 0 24 24" fill="white">
+                <rect x="6" y="6" width="12" height="12"/>
+              </svg>
+            </div>
+            <span>Stop</span>
+          </button>
+        </div>
+
+        <div class="status" id="enrichStatus"></div>
+
+        <p class="tips mt-lg">
+          <strong>Tip:</strong> Listen for 10-20 minutes daily. This is gentler than masking and can be done while working or reading.
+        </p>
+      </div>
+    </div>
+
+    <!-- Sleep Sounds Panel -->
+    <div id="sleep" class="panel">
+      <div class="island">
+        <h2 style="font-size: 1.75rem; margin-bottom: var(--space-lg); display: flex; align-items: center; gap: var(--space-md);">
+          <div class="icon-circle size-md icon-slate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </div>
+          Sleep Sounds
+        </h2>
+
+        <div class="therapy-card">
+          <h3>Soothing Noise for Better Sleep</h3>
+          <p>Choose from a variety of scientifically-designed noise colors and ambient sounds to help mask tinnitus and promote restful sleep.</p>
+          <p><strong>Perfect for:</strong> Bedtime, meditation, focus, or anytime you need calming background sound.</p>
+        </div>
+
+        <div style="margin: var(--space-xl) 0;">
+          <div class="field-label">
+            Sound Type
+            <div class="help-icon">
+              <svg viewBox="0 0 24 24" fill="white">
+                <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"/>
+                <text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="white">?</text>
+              </svg>
+              <div class="tooltip">Different noise colors have different frequencies. Brown is deep and rumbling (best for sleep!), white is crisp, pink is balanced.</div>
+            </div>
+          </div>
+          <select id="sleepSoundType">
+            <option value="brown">Brown Noise (Deep & Rumbling)</option>
+            <option value="pink">Pink Noise (Balanced & Smooth)</option>
+            <option value="white">White Noise (Crisp & Full Spectrum)</option>
+            <option value="violet">Violet Noise (High Frequency Hiss)</option>
+            <option value="fan">Fan Sound (Mechanical Hum)</option>
+            <option value="rain">Rain (Natural Patter)</option>
+            <option value="ocean">Ocean Waves (Rolling Surf)</option>
+            <option value="thunder">Distant Thunder (Low Rumble)</option>
+          </select>
+        </div>
+
+        <div class="slider-container">
+          <div class="slider-label">
+            <span style="display: flex; align-items: center; gap: var(--space-xs);">
+              Volume
+              <div class="help-icon">
+                <svg viewBox="0 0 24 24" fill="white">
+                  <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"/>
+                  <text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="white">?</text>
+                </svg>
+                <div class="tooltip">Start low and adjust to a comfortable level. The sound should be just loud enough to mask your tinnitus without being distracting.</div>
+              </div>
+            </span>
+            <span class="slider-value" id="sleepVolumeLabel">20%</span>
+          </div>
+          <input type="range" id="sleepVolume" min="0" max="0.5" step="0.01" value="0.20" />
+        </div>
+
+        <div style="margin: var(--space-xl) 0;">
+          <div class="field-label">
+            Sleep Timer
+            <div class="help-icon">
+              <svg viewBox="0 0 24 24" fill="white">
+                <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none"/>
+                <text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="white">?</text>
+              </svg>
+              <div class="tooltip">Sound will automatically fade out and stop after this time. Choose "Continuous" to play all night.</div>
+            </div>
+          </div>
+          <select id="sleepTimer">
+            <option value="0">Continuous (No Timer)</option>
+            <option value="15">15 minutes</option>
+            <option value="30" selected>30 minutes</option>
+            <option value="45">45 minutes</option>
+            <option value="60">1 hour</option>
+            <option value="90">1.5 hours</option>
+            <option value="120">2 hours</option>
+            <option value="240">4 hours</option>
+            <option value="480">8 hours</option>
+          </select>
+        </div>
+
+        <div style="margin: var(--space-xl) 0; text-align: center;">
+          <div style="font-size: 1.15rem; opacity: 0.9; margin-bottom: var(--space-sm);">Time Remaining</div>
+          <div class="slider-value" style="display: inline-block; font-size: 3rem;" id="sleepTimeRemaining">--:--</div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-slate" id="startSleep">
+            <div class="icon-circle size-sm icon-sage">
+              <svg viewBox="0 0 24 24" fill="white">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </div>
+            <span>Start Sleep Sound</span>
+          </button>
+          <button class="btn btn-peach" id="stopSleep">
+            <div class="icon-circle size-sm icon-peach">
+              <svg viewBox="0 0 24 24" fill="white">
+                <rect x="6" y="6" width="12" height="12"/>
+              </svg>
+            </div>
+            <span>Stop</span>
+          </button>
+        </div>
+
+        <div class="status" id="sleepStatus"></div>
+
+        <p class="tips mt-lg">
+          <strong>Pro tip:</strong> Brown noise is often called "the sleeper's choice" - its deep, rumbling sound masks tinnitus beautifully while promoting deep sleep. Try 30 minutes to fall asleep!
+        </p>
+      </div>
+    </div>
+
+    <!-- Session Logger Panel -->
+    <div id="logger" class="panel">
+      <div class="island">
+        <h2 style="font-size: 1.75rem; margin-bottom: var(--space-lg); display: flex; align-items: center; gap: var(--space-md);">
+          <div class="icon-circle size-md icon-slate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </div>
+          Therapy Session Logger
+        </h2>
+
+        <p style="font-size: 1.15rem; margin-bottom: var(--space-xl); opacity: 0.95;">
+          Track your progress over time. Consistent logging helps you and your audiologist understand what works.
+        </p>
+
+        <div class="therapy-card">
+          <h3>Your Tinnitus Profile</h3>
+          <p style="font-size: 1.15rem; margin-bottom: var(--space-sm);"><strong>Matched Frequency:</strong> <span id="profileFreq">Not set</span> Hz</p>
+          <p style="font-size: 1.15rem; margin-bottom: var(--space-sm);"><strong>Total Sessions:</strong> <span id="totalSessions">0</span></p>
+          <p style="font-size: 1.15rem;"><strong>Total Therapy Time:</strong> <span id="totalTime">0 minutes</span></p>
+        </div>
+
+        <h3 style="font-size: 1.5rem; margin: var(--space-xl) 0 var(--space-md) 0; font-weight: 700;">Session History</h3>
+
+        <div id="sessionHistory">
+          <p class="tips">No sessions logged yet. Complete therapy sessions and they'll appear here.</p>
+        </div>
+
+        <div class="btn-group mt-lg">
+          <button class="btn btn-sage" id="exportSessions">
+            <div class="icon-circle size-sm icon-sage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </div>
+            <span>Export All Sessions</span>
+          </button>
+          <button class="btn btn-glass" id="clearSessions">
+            <div class="icon-circle size-sm icon-peach">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+            </div>
+            <span>Clear History</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Dock Navigation -->
+  <nav class="dock">
+    <div class="dock-item active" data-panel="pitch">
+      <div class="icon-circle size-md icon-lavender">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+        </svg>
+      </div>
+      <span class="dock-label">Pitch</span>
+    </div>
+
+    <div class="dock-item" data-panel="notched">
+      <div class="icon-circle size-md icon-sage">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+      </div>
+      <span class="dock-label">Notched</span>
+    </div>
+
+    <div class="dock-item" data-panel="residual">
+      <div class="icon-circle size-md icon-slate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <span class="dock-label">RI Test</span>
+    </div>
+
+    <div class="dock-item" data-panel="masking">
+      <div class="icon-circle size-md icon-cream">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+      </div>
+      <span class="dock-label">Masking</span>
+    </div>
+
+    <div class="dock-item" data-panel="enrichment">
+      <div class="icon-circle size-md icon-lavender">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M9 18V5l12-2v13M9 13c0 1.66-1.34 3-3 3s-3-1.34-3-3 1.34-3 3-3 3 1.34 3 3z"/>
+        </svg>
+      </div>
+      <span class="dock-label">Enrich</span>
+    </div>
+
+    <div class="dock-item" data-panel="sleep">
+      <div class="icon-circle size-md icon-slate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </div>
+      <span class="dock-label">Sleep</span>
+    </div>
+
+    <div class="dock-item" data-panel="logger">
+      <div class="icon-circle size-md icon-slate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+        </svg>
+      </div>
+      <span class="dock-label">Logger</span>
+    </div>
+  </nav>
+
+  <!-- Icon Legend Toggle -->
+  <button class="btn btn-glass legend-toggle" id="legendToggle" style="display: flex; align-items: center; gap: var(--space-sm); font-size: 1rem; font-weight: 600; min-width: auto; padding: var(--space-md) var(--space-lg);">
+    <svg style="width: 24px; height: 24px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+    </svg>
+    <span>What do the colors mean?</span>
+  </button>
+
+  <!-- Icon Legend -->
+  <div class="legend" id="legend">
+    <h3 style="font-size: 1.2rem; margin-bottom: var(--space-md); font-weight: 700;">What do the icon colors mean?</h3>
+
+    <div class="legend-item">
+      <div class="icon-circle size-sm icon-sage"></div>
+      <span><strong>Sage Green:</strong> Start therapy / Success</span>
+    </div>
+
+    <div class="legend-item">
+      <div class="icon-circle size-sm icon-slate"></div>
+      <span><strong>Slate Blue:</strong> Information / Testing</span>
+    </div>
+
+    <div class="legend-item">
+      <div class="icon-circle size-sm icon-lavender"></div>
+      <span><strong>Lavender:</strong> Main features</span>
+    </div>
+
+    <div class="legend-item">
+      <div class="icon-circle size-sm icon-peach"></div>
+      <span><strong>Peach:</strong> Stop / Pause</span>
+    </div>
+
+    <div class="legend-item">
+      <div class="icon-circle size-sm icon-cream"></div>
+      <span><strong>Cream:</strong> Alerts / Progress</span>
+    </div>
+
+    <p style="font-size: 0.9rem; margin-top: var(--space-md); opacity: 0.9; line-height: 1.5;">These soft, calming colors help you know what each button does without being harsh on your eyes or ears.</p>
+  </div>
+
+  <script>
+    // Initialize Web Audio
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = new AudioContext();
+
+    // Audio nodes
+    let toneOsc = null;
+    let gainNode = null;
+    let panNode = null;
+    let toneOn = false;
+
+    // State
+    let currentPanel = 'pitch';
+    let savedFrequency = null;
+
+    // Session tracking
+    let sessionStartTime = null;
+    let currentTherapyType = null;
+
+    // LocalStorage helpers
+    function saveToStorage(key, value) {
+      try {
+        localStorage.setItem('tinnitus_' + key, JSON.stringify(value));
+      } catch(e) {
+        console.error('Failed to save to localStorage:', e);
+      }
+    }
+
+    function loadFromStorage(key, defaultValue = null) {
+      try {
+        const item = localStorage.getItem('tinnitus_' + key);
+        return item ? JSON.parse(item) : defaultValue;
+      } catch(e) {
+        console.error('Failed to load from localStorage:', e);
+        return defaultValue;
+      }
+    }
+
+    // Load saved frequency and settings on startup
+    function loadSavedSettings() {
+      const freq = loadFromStorage('savedFrequency');
+      if (freq) {
+        savedFrequency = freq;
+        document.getElementById('savedFreq').value = freq;
+        document.getElementById('savedFreqDisplay').textContent = `✓ Saved: ${freq} Hz`;
+        document.getElementById('notchedFreq').value = freq;
+        document.getElementById('riFreq').value = freq;
+        document.getElementById('enrichFreq').value = freq;
+        document.getElementById('profileFreq').textContent = freq;
+      }
+
+      const ear = loadFromStorage('earPreference');
+      if (ear) {
+        const radio = document.querySelector(`input[name="ear"][value="${ear}"]`);
+        if (radio) radio.checked = true;
+      }
+    }
+
+    // Log therapy session
+    function logSession(therapyType, durationMinutes, notes = '') {
+      const sessions = loadFromStorage('sessions', []);
+      const session = {
+        date: new Date().toISOString(),
+        type: therapyType,
+        duration: durationMinutes,
+        frequency: savedFrequency || 'Not set',
+        notes: notes
+      };
+      sessions.unshift(session); // Add to beginning
+
+      // Keep last 50 sessions
+      if (sessions.length > 50) sessions.pop();
+
+      saveToStorage('sessions', sessions);
+      updateSessionHistory();
+    }
+
+    // Update session history display
+    function updateSessionHistory() {
+      const sessions = loadFromStorage('sessions', []);
+      const historyDiv = document.getElementById('sessionHistory');
+
+      if (sessions.length === 0) {
+        historyDiv.innerHTML = '<p class="tips">No sessions logged yet. Complete therapy sessions and they\'ll appear here.</p>';
+        document.getElementById('totalSessions').textContent = '0';
+        document.getElementById('totalTime').textContent = '0 minutes';
+        return;
+      }
+
+      // Calculate totals
+      const totalMinutes = sessions.reduce((sum, s) => sum + s.duration, 0);
+      const hours = Math.floor(totalMinutes / 60);
+      const mins = totalMinutes % 60;
+      const timeText = hours > 0 ? `${hours}h ${mins}m` : `${mins} minutes`;
+
+      document.getElementById('totalSessions').textContent = sessions.length;
+      document.getElementById('totalTime').textContent = timeText;
+
+      // Display sessions
+      let html = '';
+      sessions.slice(0, 20).forEach(session => {
+        const date = new Date(session.date);
+        const dateStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+        html += `
+          <div style="background: rgba(0,0,0,0.2); padding: var(--space-lg); border-radius: 16px; margin-bottom: var(--space-md); border-left: 4px solid rgba(255,255,255,0.5);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-sm);">
+              <strong style="font-size: 1.15rem;">${session.type}</strong>
+              <span style="font-size: 0.95rem; opacity: 0.8;">${session.duration} min</span>
+            </div>
+            <p style="font-size: 0.95rem; opacity: 0.85; margin: var(--space-xs) 0;">📅 ${dateStr}</p>
+            <p style="font-size: 0.95rem; opacity: 0.85;">🎵 Frequency: ${session.frequency} Hz</p>
+            ${session.notes ? `<p style="font-size: 0.95rem; margin-top: var(--space-xs);">📝 ${session.notes}</p>` : ''}
+          </div>
+        `;
+      });
+
+      historyDiv.innerHTML = html;
+    }
+
+    // Start session tracking
+    function startSession(therapyType) {
+      sessionStartTime = Date.now();
+      currentTherapyType = therapyType;
+    }
+
+    // End session tracking
+    function endSession(notes = '') {
+      if (sessionStartTime && currentTherapyType) {
+        const durationMs = Date.now() - sessionStartTime;
+        const durationMinutes = Math.round(durationMs / 60000);
+
+        if (durationMinutes >= 1) { // Only log sessions longer than 1 minute
+          logSession(currentTherapyType, durationMinutes, notes);
+        }
+
+        sessionStartTime = null;
+        currentTherapyType = null;
+      }
+    }
+
+    // Initialize audio nodes
+    function initAudioNodes() {
+      if (gainNode) return;
+
+      gainNode = audioCtx.createGain();
+      panNode = audioCtx.createStereoPanner();
+      gainNode.gain.value = 0;
+
+      gainNode.connect(panNode);
+      panNode.connect(audioCtx.destination);
+
+      updatePan();
+    }
+
+    // Update stereo panning
+    function updatePan() {
+      if (!panNode) return;
+      const selectedEar = document.querySelector('input[name="ear"]:checked')?.value || 'both';
+      if (selectedEar === 'left') {
+        panNode.pan.value = -1;
+      } else if (selectedEar === 'right') {
+        panNode.pan.value = 1;
+      } else {
+        panNode.pan.value = 0;
+      }
+    }
+
+    document.querySelectorAll('input[name="ear"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        updatePan();
+        saveToStorage('earPreference', radio.value); // Auto-save ear preference
+      });
+    });
+
+    // Update wave background colors based on panel
+    function updateWaveColors(panel) {
+      const colorMap = {
+        'pitch': 'lavender',
+        'notched': 'sage',
+        'residual': 'slate',
+        'masking': 'cream',
+        'enrichment': 'clay',
+        'sleep': 'sleep',
+        'logger': 'gray'
+      };
+
+      const color = colorMap[panel] || 'lavender';
+
+      // Update all wave paths with new gradient colors
+      document.querySelectorAll('.wave-path-1').forEach(path => {
+        path.setAttribute('stroke', `url(#wave-${color}-1)`);
+      });
+      document.querySelectorAll('.wave-path-2').forEach(path => {
+        path.setAttribute('stroke', `url(#wave-${color}-2)`);
+      });
+    }
+
+    // Dock navigation
+    document.querySelectorAll('.dock-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const panel = item.dataset.panel;
+
+        // Stop all audio when switching
+        stopAllAudio();
+
+        // Update UI
+        document.querySelectorAll('.dock-item').forEach(i => i.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+
+        item.classList.add('active');
+        document.getElementById(panel).classList.add('active');
+
+        // Change background and waves
+        document.body.className = `bg-${panel}`;
+        updateWaveColors(panel); // Update wave colors to match panel
+        currentPanel = panel;
+      });
+    });
+
+    // Legend toggle
+    document.getElementById('legendToggle').addEventListener('click', () => {
+      document.getElementById('legend').classList.toggle('visible');
+    });
+
+    // Pitch Matching
+    const freqSlider = document.getElementById('freqSlider');
+    const freqLabel = document.getElementById('freqLabel');
+    const gainSlider = document.getElementById('gainSlider');
+    const volLabel = document.getElementById('volLabel');
+    const toggleBtn = document.getElementById('toggleTone');
+    const stopBtn = document.getElementById('stopTone');
+    const statusText = document.getElementById('statusText');
+
+    function updateFreq() {
+      const f = Number(freqSlider.value);
+      freqLabel.textContent = f;
+      if (toneOsc && toneOn) {
+        toneOsc.frequency.value = f;
+      }
+
+      // Update slider progress CSS variable
+      const percent = ((f - 2500) / (8500 - 2500)) * 100;
+      freqSlider.style.setProperty('--slider-progress', percent + '%');
+    }
+
+    function updateVolume() {
+      const v = Number(gainSlider.value);
+      volLabel.textContent = Math.round(v * 100) + '%';
+      if (toneOn && gainNode) {
+        gainNode.gain.value = v;
+      }
+
+      // Update slider progress
+      const percent = (v / 0.5) * 100;
+      gainSlider.style.setProperty('--slider-progress', percent + '%');
+    }
+
+    freqSlider.addEventListener('input', updateFreq);
+    gainSlider.addEventListener('input', updateVolume);
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      const newVal = Math.min(8500, Number(freqSlider.value) + 250);
+      freqSlider.value = newVal;
+      updateFreq();
+
+      // Haptic feedback
+      if (navigator.vibrate) navigator.vibrate(10);
+    });
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+      const newVal = Math.max(2500, Number(freqSlider.value) - 250);
+      freqSlider.value = newVal;
+      updateFreq();
+
+      if (navigator.vibrate) navigator.vibrate(10);
+    });
+
+    toggleBtn.addEventListener('click', async () => {
+      if (audioCtx.state === 'suspended') {
+        await audioCtx.resume();
+      }
+
+      if (!toneOn) {
+        initAudioNodes();
+        toneOsc = audioCtx.createOscillator();
+        toneOsc.type = document.getElementById('waveformSelect').value;
+        toneOsc.frequency.value = Number(freqSlider.value);
+        toneOsc.connect(gainNode);
+        toneOsc.start();
+      }
+
+      toneOn = !toneOn;
+      if (gainNode) {
+        gainNode.gain.value = toneOn ? Number(gainSlider.value) : 0;
+      }
+
+      toggleBtn.innerHTML = toneOn ? `
+        <div class="icon-circle size-sm icon-cream">
+          <svg viewBox="0 0 24 24" fill="white">
+            <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+          </svg>
+        </div>
+        <span>Pause Tone</span>
+      ` : `
+        <div class="icon-circle size-sm icon-sage">
+          <svg viewBox="0 0 24 24" fill="white">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+        </div>
+        <span>Start Tone</span>
+      `;
+
+      toggleBtn.className = toneOn ? 'btn btn-amber' : 'btn btn-lavender';
+      statusText.textContent = toneOn ? 'Listening... adjust slider to match your tinnitus' : '';
+
+      if (navigator.vibrate) navigator.vibrate(20);
+    });
+
+    stopBtn.addEventListener('click', () => {
+      toneOn = false;
+      stopAllAudio();
+      toggleBtn.innerHTML = `
+        <div class="icon-circle size-sm icon-sage">
+          <svg viewBox="0 0 24 24" fill="white">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+        </div>
+        <span>Start Tone</span>
+      `;
+      toggleBtn.className = 'btn btn-lavender';
+      statusText.textContent = 'Stopped';
+
+      if (navigator.vibrate) navigator.vibrate([10, 50, 10]);
+    });
+
+    document.getElementById('waveformSelect').addEventListener('change', () => {
+      if (toneOsc && toneOn) {
+        toneOsc.type = document.getElementById('waveformSelect').value;
+      }
+    });
+
+    document.getElementById('saveFreqBtn').addEventListener('click', () => {
+      const freq = Number(document.getElementById('savedFreq').value) || Number(freqSlider.value);
+      savedFrequency = freq;
+      saveToStorage('savedFrequency', freq); // Save to localStorage
+
+      document.getElementById('savedFreqDisplay').textContent = `✓ Saved: ${freq} Hz`;
+
+      // Update all frequency inputs
+      document.getElementById('notchedFreq').value = freq;
+      document.getElementById('riFreq').value = freq;
+      document.getElementById('enrichFreq').value = freq;
+      document.getElementById('profileFreq').textContent = freq;
+      updateEnrichTarget();
+
+      if (navigator.vibrate) navigator.vibrate([20, 50, 20]);
+
+      // Confetti effect (simple)
+      setTimeout(() => {
+        document.getElementById('savedFreqDisplay').textContent = `✓ Saved: ${freq} Hz - Now try Notched Therapy!`;
+      }, 500);
+    });
+
+    function stopAllAudio() {
+      if (toneOsc) {
+        try { toneOsc.stop(); } catch(e) {}
+        toneOsc = null;
+      }
+      if (gainNode) {
+        gainNode.gain.value = 0;
+      }
+    }
+
+    // ===== NOTCHED SOUND THERAPY =====
+    let cricketOscs = [];
+    let notchedOn = false;
+
+    function updateCricketVol() {
+      const v = Number(document.getElementById('cricketVolume').value);
+      document.getElementById('cricketVolLabel').textContent = Math.round(v * 100) + '%';
+      const percent = (v / 0.5) * 100;
+      document.getElementById('cricketVolume').style.setProperty('--slider-progress', percent + '%');
+    }
+
+    document.getElementById('cricketVolume').addEventListener('input', () => {
+      updateCricketVol();
+      if (notchedOn && gainNode) {
+        gainNode.gain.value = Number(document.getElementById('cricketVolume').value);
+      }
+    });
+
+    function generateCricketSounds(notchFreq, notchWidth) {
+      stopAllAudio();
+      initAudioNodes();
+
+      const cricketFreqs = [2500, 3200, 3800, 4500, 5200, 6000, 6800, 7500];
+
+      let notchRange = 500;
+      if (notchWidth === 'narrow') notchRange = 250;
+      if (notchWidth === 'wide') notchRange = 1000;
+
+      const notchMin = notchFreq - notchRange;
+      const notchMax = notchFreq + notchRange;
+
+      cricketFreqs.forEach(freq => {
+        if (freq < notchMin || freq > notchMax) {
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+
+          osc.frequency.value = freq + (Math.random() * 100 - 50);
+          osc.type = 'sine';
+          oscGain.gain.value = (Math.random() * 0.3 + 0.1);
+
+          osc.connect(oscGain);
+          oscGain.connect(gainNode);
+          osc.start();
+
+          cricketOscs.push(osc);
+        }
+      });
+
+      const volume = Number(document.getElementById('cricketVolume').value);
+      gainNode.gain.value = volume;
+    }
+
+    document.getElementById('startNotched').addEventListener('click', async () => {
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+      const freq = Number(document.getElementById('notchedFreq').value);
+      const width = document.getElementById('notchWidth').value;
+
+      if (!freq) {
+        document.getElementById('notchedStatus').textContent = 'Please enter your tinnitus frequency first';
+        return;
+      }
+
+      generateCricketSounds(freq, width);
+      notchedOn = true;
+      startSession('Notched Sound Therapy'); // Track session
+      document.getElementById('notchedStatus').textContent = `Playing cricket therapy with ${freq} Hz notched out`;
+
+      if (navigator.vibrate) navigator.vibrate(20);
+    });
+
+    document.getElementById('stopNotched').addEventListener('click', () => {
+      stopAllAudio();
+      notchedOn = false;
+      endSession(); // End session tracking
+      document.getElementById('notchedStatus').textContent = 'Stopped';
+
+      if (navigator.vibrate) navigator.vibrate([10, 50, 10]);
+    });
+
+    // ===== RESIDUAL INHIBITION =====
+    let riTimer = null;
+    let reliefTimer = null;
+    let riStartTime = null;
+    let reliefStartTime = null;
+
+    document.getElementById('startRI').addEventListener('click', async () => {
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+      const freq = Number(document.getElementById('riFreq').value);
+      const duration = Number(document.getElementById('riDuration').value);
+
+      if (!freq) {
+        document.getElementById('riStatus').textContent = 'Please enter your tinnitus frequency';
+        return;
+      }
+
+      // Show progress ring
+      document.getElementById('riProgressRing').classList.remove('hidden');
+
+      initAudioNodes();
+      toneOsc = audioCtx.createOscillator();
+      toneOsc.type = 'sine';
+      toneOsc.frequency.value = freq;
+      toneOsc.connect(gainNode);
+      toneOsc.start();
+      gainNode.gain.value = 0.15;
+
+      riStartTime = Date.now();
+      document.getElementById('riStatus').textContent = `Playing ${freq} Hz tone for ${duration} seconds...`;
+      document.getElementById('riReliefSection').classList.add('hidden');
+
+      const circumference = 2 * Math.PI * 90;
+      const progressCircle = document.getElementById('riProgressCircle');
+
+      riTimer = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - riStartTime) / 1000);
+        const remaining = duration - elapsed;
+
+        if (remaining <= 0) {
+          stopAllAudio();
+          document.getElementById('riStatus').textContent = 'Tone stopped. Did you experience relief?';
+          document.getElementById('riReliefSection').classList.remove('hidden');
+          document.getElementById('riProgressRing').classList.add('hidden');
+          clearInterval(riTimer);
+        } else {
+          const mins = Math.floor(remaining / 60);
+          const secs = remaining % 60;
+          document.getElementById('riTimer').textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+          const progress = (elapsed / duration);
+          const offset = circumference * (1 - progress);
+          progressCircle.style.strokeDashoffset = offset;
+        }
+      }, 100);
+
+      if (navigator.vibrate) navigator.vibrate(20);
+    });
+
+    document.getElementById('stopRI').addEventListener('click', () => {
+      stopAllAudio();
+      clearInterval(riTimer);
+      clearInterval(reliefTimer);
+      document.getElementById('riStatus').textContent = 'Test cancelled';
+      document.getElementById('riReliefSection').classList.add('hidden');
+      document.getElementById('riProgressRing').classList.add('hidden');
+      document.getElementById('riTimer').textContent = '00:00';
+
+      if (navigator.vibrate) navigator.vibrate([10, 50, 10]);
+    });
+
+    document.getElementById('riYes').addEventListener('click', () => {
+      document.getElementById('riReliefTimer').classList.remove('hidden');
+      reliefStartTime = Date.now();
+
+      reliefTimer = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - reliefStartTime) / 1000);
+        const mins = Math.floor(elapsed / 60);
+        const secs = elapsed % 60;
+        document.getElementById('reliefDuration').textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+      }, 1000);
+    });
+
+    document.getElementById('reliefEnded').addEventListener('click', () => {
+      clearInterval(reliefTimer);
+      const duration = Math.floor((Date.now() - reliefStartTime) / 1000);
+
+      const result = `
+        <div style="background: rgba(0,0,0,0.2); padding: var(--space-lg); border-radius: 16px; margin-bottom: var(--space-md); border-left: 4px solid var(--emerald-light);">
+          <strong style="display: block; margin-bottom: var(--space-sm); font-size: 1.15rem;">RI Test Result</strong>
+          <p style="margin: var(--space-xs) 0;">Date: ${new Date().toLocaleString()}</p>
+          <p style="margin: var(--space-xs) 0;">Relief Duration: ${Math.floor(duration / 60)} min ${duration % 60} sec</p>
+        </div>
+      `;
+      document.getElementById('riResults').innerHTML = result + document.getElementById('riResults').innerHTML;
+
+      document.getElementById('riReliefTimer').classList.add('hidden');
+      document.getElementById('riReliefSection').classList.add('hidden');
+      document.getElementById('riStatus').textContent = `Test complete! Relief lasted ${Math.floor(duration / 60)}:${(duration % 60).toString().padStart(2, '0')}`;
+
+      if (navigator.vibrate) navigator.vibrate([20, 50, 20]);
+    });
+
+    document.getElementById('riNo').addEventListener('click', () => {
+      document.getElementById('riReliefSection').classList.add('hidden');
+      document.getElementById('riStatus').textContent = 'No relief experienced. Try again later or adjust frequency.';
+    });
+
+    // ===== PROGRESSIVE MASKING =====
+    let maskingOn = false;
+
+    function updateMaskingStartVol() {
+      const v = Number(document.getElementById('maskingStartVolume').value);
+      document.getElementById('maskingStartLabel').textContent = Math.round(v * 100) + '%';
+      const percent = (v / 0.5) * 100;
+      document.getElementById('maskingStartVolume').style.setProperty('--slider-progress', percent + '%');
+      updateMaskingVolume();
+    }
+
+    function updateMaskingVolume() {
+      const week = Number(document.getElementById('maskingWeek').value);
+      const startVol = Number(document.getElementById('maskingStartVolume').value);
+      const reduction = 0.10;
+      const currentVol = startVol * Math.pow(1 - reduction, week - 1);
+
+      document.getElementById('currentMaskingVolume').textContent = (currentVol * 100).toFixed(1) + '%';
+      document.getElementById('progressWeek').textContent = week;
+      document.getElementById('progressPercent').textContent = (week * 10);
+      document.getElementById('maskingProgress').style.width = (week * 10) + '%';
+
+      return currentVol;
+    }
+
+    document.getElementById('maskingWeek').addEventListener('input', updateMaskingVolume);
+    document.getElementById('maskingStartVolume').addEventListener('input', updateMaskingStartVol);
+
+    document.getElementById('nextWeek').addEventListener('click', () => {
+      const weekInput = document.getElementById('maskingWeek');
+      if (Number(weekInput.value) < 10) {
+        weekInput.value = Number(weekInput.value) + 1;
+        updateMaskingVolume();
+      }
+      if (navigator.vibrate) navigator.vibrate(10);
+    });
+
+    document.getElementById('prevWeek').addEventListener('click', () => {
+      const weekInput = document.getElementById('maskingWeek');
+      if (Number(weekInput.value) > 1) {
+        weekInput.value = Number(weekInput.value) - 1;
+        updateMaskingVolume();
+      }
+      if (navigator.vibrate) navigator.vibrate(10);
+    });
+
+    document.getElementById('startMasking').addEventListener('click', async () => {
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+      const targetVol = updateMaskingVolume();
+
+      stopAllAudio();
+      initAudioNodes();
+
+      const cricketFreqs = [2500, 3200, 3800, 4500, 5200, 6000, 6800, 7500];
+      cricketFreqs.forEach(freq => {
+        const osc = audioCtx.createOscillator();
+        const oscGain = audioCtx.createGain();
+
+        osc.frequency.value = freq + (Math.random() * 100 - 50);
+        osc.type = 'sine';
+        oscGain.gain.value = (Math.random() * 0.3 + 0.1);
+
+        osc.connect(oscGain);
+        oscGain.connect(gainNode);
+        osc.start();
+
+        cricketOscs.push(osc);
+      });
+
+      gainNode.gain.value = targetVol;
+      maskingOn = true;
+
+      const week = document.getElementById('maskingWeek').value;
+      startSession(`Progressive Masking (Week ${week})`); // Track session
+      document.getElementById('maskingStatus').textContent = `Week ${week} masking active at ${(targetVol * 100).toFixed(1)}% volume`;
+
+      if (navigator.vibrate) navigator.vibrate(20);
+    });
+
+    document.getElementById('stopMasking').addEventListener('click', () => {
+      stopAllAudio();
+      maskingOn = false;
+      endSession(); // End session tracking
+      document.getElementById('maskingStatus').textContent = 'Stopped';
+
+      if (navigator.vibrate) navigator.vibrate([10, 50, 10]);
+    });
+
+    // ===== SOUND ENRICHMENT =====
+    let enrichOn = false;
+
+    function updateEnrichVol() {
+      const v = Number(document.getElementById('enrichVolume').value);
+      document.getElementById('enrichVolLabel').textContent = Math.round(v / 0.3 * 100) + '%';
+      const percent = (v / 0.3) * 100;
+      document.getElementById('enrichVolume').style.setProperty('--slider-progress', percent + '%');
+    }
+
+    function updateEnrichTarget() {
+      const baseFreq = Number(document.getElementById('enrichFreq').value);
+      const offset = Number(document.getElementById('enrichOffset').value);
+      const targetFreq = baseFreq - offset;
+      document.getElementById('enrichTargetFreq').textContent = targetFreq + ' Hz';
+      return targetFreq;
+    }
+
+    document.getElementById('enrichFreq').addEventListener('input', updateEnrichTarget);
+    document.getElementById('enrichOffset').addEventListener('change', updateEnrichTarget);
+    document.getElementById('enrichVolume').addEventListener('input', () => {
+      updateEnrichVol();
+      if (enrichOn && gainNode) {
+        gainNode.gain.value = Number(document.getElementById('enrichVolume').value);
+      }
+    });
+
+    document.getElementById('startEnrich').addEventListener('click', async () => {
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+      const targetFreq = updateEnrichTarget();
+      const volume = Number(document.getElementById('enrichVolume').value);
+      const type = document.getElementById('enrichType').value;
+
+      if (!targetFreq || targetFreq < 100) {
+        document.getElementById('enrichStatus').textContent = 'Please enter your tinnitus frequency';
+        return;
+      }
+
+      stopAllAudio();
+      initAudioNodes();
+
+      if (type === 'tone') {
+        toneOsc = audioCtx.createOscillator();
+        toneOsc.type = 'sine';
+        toneOsc.frequency.value = targetFreq;
+        toneOsc.connect(gainNode);
+        toneOsc.start();
+      } else {
+        // Narrow band noise
+        const noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < output.length; i++) {
+          output[i] = Math.random() * 2 - 1;
+        }
+
+        const noiseSource = audioCtx.createBufferSource();
+        noiseSource.buffer = noiseBuffer;
+        noiseSource.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = targetFreq;
+        filter.Q.value = 10;
+
+        noiseSource.connect(filter);
+        filter.connect(gainNode);
+        noiseSource.start();
+
+        cricketOscs.push(noiseSource);
+      }
+
+      gainNode.gain.value = volume;
+      enrichOn = true;
+      startSession('Sound Enrichment Therapy'); // Track session
+
+      document.getElementById('enrichStatus').textContent = `Playing ${targetFreq} Hz enrichment therapy`;
+
+      if (navigator.vibrate) navigator.vibrate(20);
+    });
+
+    document.getElementById('stopEnrich').addEventListener('click', () => {
+      stopAllAudio();
+      enrichOn = false;
+      endSession(); // End session tracking
+      document.getElementById('enrichStatus').textContent = 'Stopped';
+
+      if (navigator.vibrate) navigator.vibrate([10, 50, 10]);
+    });
+
+    // ===== SLEEP SOUNDS =====
+    let sleepNoiseSource = null;
+    let sleepOn = false;
+    let sleepTimerInterval = null;
+    let sleepStartTime = null;
+    let sleepDuration = 0;
+
+    // Noise generation functions
+    function generateBrownNoise() {
+      const bufferSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(2, bufferSize, audioCtx.sampleRate);
+
+      for (let channel = 0; channel < 2; channel++) {
+        const data = buffer.getChannelData(channel);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = data[i];
+          data[i] *= 3.5; // Amplify
+        }
+      }
+      return buffer;
+    }
+
+    function generatePinkNoise() {
+      const bufferSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(2, bufferSize, audioCtx.sampleRate);
+
+      for (let channel = 0; channel < 2; channel++) {
+        const data = buffer.getChannelData(channel);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          data[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+          data[i] *= 0.11; // Compensate for gain
+          b6 = white * 0.115926;
+        }
+      }
+      return buffer;
+    }
+
+    function generateWhiteNoise() {
+      const bufferSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(2, bufferSize, audioCtx.sampleRate);
+
+      for (let channel = 0; channel < 2; channel++) {
+        const data = buffer.getChannelData(channel);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+      }
+      return buffer;
+    }
+
+    function generateVioletNoise() {
+      const bufferSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(2, bufferSize, audioCtx.sampleRate);
+
+      for (let channel = 0; channel < 2; channel++) {
+        const data = buffer.getChannelData(channel);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = white - lastOut;
+          lastOut = white;
+        }
+      }
+      return buffer;
+    }
+
+    function generateFanNoise() {
+      // Fan is basically pink noise with a low frequency hum
+      const buffer = generatePinkNoise();
+      return buffer; // Could add oscillator for mechanical hum
+    }
+
+    function generateRainNoise() {
+      // Rain is similar to pink noise but with more high frequency content
+      const bufferSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(2, bufferSize, audioCtx.sampleRate);
+
+      for (let channel = 0; channel < 2; channel++) {
+        const data = buffer.getChannelData(channel);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * (0.5 + Math.random() * 0.5);
+        }
+      }
+      return buffer;
+    }
+
+    function generateOceanNoise() {
+      // Ocean is brown noise with slow low-frequency modulation
+      return generateBrownNoise();
+    }
+
+    function generateThunderNoise() {
+      // Thunder is very low frequency brown noise
+      return generateBrownNoise();
+    }
+
+    function updateSleepVolume() {
+      const v = Number(document.getElementById('sleepVolume').value);
+      document.getElementById('sleepVolumeLabel').textContent = Math.round(v * 100) + '%';
+      const percent = (v / 0.5) * 100;
+      document.getElementById('sleepVolume').style.setProperty('--slider-progress', percent + '%');
+
+      if (sleepOn && gainNode) {
+        gainNode.gain.value = v;
+      }
+    }
+
+    document.getElementById('sleepVolume').addEventListener('input', updateSleepVolume);
+
+    function updateSleepTimer() {
+      if (!sleepOn || sleepDuration === 0) return;
+
+      const elapsed = Math.floor((Date.now() - sleepStartTime) / 1000);
+      const remaining = Math.max(0, sleepDuration - elapsed);
+
+      const mins = Math.floor(remaining / 60);
+      const secs = remaining % 60;
+      document.getElementById('sleepTimeRemaining').textContent =
+        `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+      // Fade out in last 30 seconds
+      if (remaining <= 30 && remaining > 0 && gainNode) {
+        const fadeVolume = (remaining / 30) * Number(document.getElementById('sleepVolume').value);
+        gainNode.gain.value = fadeVolume;
+      }
+
+      if (remaining <= 0) {
+        stopSleepSound();
+      }
+    }
+
+    function stopSleepSound() {
+      if (sleepNoiseSource) {
+        try { sleepNoiseSource.stop(); } catch(e) {}
+        sleepNoiseSource = null;
+      }
+      if (gainNode) {
+        gainNode.gain.value = 0;
+      }
+      if (sleepTimerInterval) {
+        clearInterval(sleepTimerInterval);
+        sleepTimerInterval = null;
+      }
+      sleepOn = false;
+      endSession(); // End session tracking
+      document.getElementById('sleepStatus').textContent = 'Stopped';
+      document.getElementById('sleepTimeRemaining').textContent = '--:--';
+    }
+
+    document.getElementById('startSleep').addEventListener('click', async () => {
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+      const soundType = document.getElementById('sleepSoundType').value;
+      const volume = Number(document.getElementById('sleepVolume').value);
+      const timerMinutes = Number(document.getElementById('sleepTimer').value);
+
+      stopAllAudio();
+      initAudioNodes();
+
+      // Generate appropriate noise
+      let buffer;
+      switch(soundType) {
+        case 'brown': buffer = generateBrownNoise(); break;
+        case 'pink': buffer = generatePinkNoise(); break;
+        case 'white': buffer = generateWhiteNoise(); break;
+        case 'violet': buffer = generateVioletNoise(); break;
+        case 'fan': buffer = generateFanNoise(); break;
+        case 'rain': buffer = generateRainNoise(); break;
+        case 'ocean': buffer = generateOceanNoise(); break;
+        case 'thunder': buffer = generateThunderNoise(); break;
+        default: buffer = generateBrownNoise();
+      }
+
+      sleepNoiseSource = audioCtx.createBufferSource();
+      sleepNoiseSource.buffer = buffer;
+      sleepNoiseSource.loop = true;
+      sleepNoiseSource.connect(gainNode);
+      sleepNoiseSource.start();
+
+      gainNode.gain.value = volume;
+      sleepOn = true;
+
+      const soundNames = {
+        'brown': 'Brown Noise',
+        'pink': 'Pink Noise',
+        'white': 'White Noise',
+        'violet': 'Violet Noise',
+        'fan': 'Fan Sound',
+        'rain': 'Rain',
+        'ocean': 'Ocean Waves',
+        'thunder': 'Thunder'
+      };
+
+      startSession(`Sleep Sound (${soundNames[soundType]})`); // Track session
+
+      if (timerMinutes > 0) {
+        sleepDuration = timerMinutes * 60;
+        sleepStartTime = Date.now();
+        sleepTimerInterval = setInterval(updateSleepTimer, 1000);
+        document.getElementById('sleepStatus').textContent =
+          `Playing ${soundNames[soundType]} - ${timerMinutes} minute timer active`;
+        updateSleepTimer();
+      } else {
+        sleepDuration = 0;
+        document.getElementById('sleepStatus').textContent = `Playing ${soundNames[soundType]} continuously`;
+        document.getElementById('sleepTimeRemaining').textContent = '∞';
+      }
+
+      if (navigator.vibrate) navigator.vibrate(20);
+    });
+
+    document.getElementById('stopSleep').addEventListener('click', () => {
+      stopSleepSound();
+      if (navigator.vibrate) navigator.vibrate([10, 50, 10]);
+    });
+
+    // ===== SESSION LOGGER =====
+    document.getElementById('exportSessions').addEventListener('click', () => {
+      const sessions = loadFromStorage('sessions', []);
+      if (sessions.length === 0) {
+        alert('No sessions to export yet. Complete some therapy sessions first!');
+        return;
+      }
+
+      // Generate CSV export
+      let csv = 'Date,Time,Therapy Type,Duration (minutes),Frequency (Hz),Notes\n';
+      sessions.forEach(session => {
+        const date = new Date(session.date);
+        const dateStr = date.toLocaleDateString();
+        const timeStr = date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        csv += `${dateStr},${timeStr},${session.type},${session.duration},${session.frequency},"${session.notes || ''}"\n`;
+      });
+
+      // Download as text file
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tinnitus-therapy-sessions-${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      if (navigator.vibrate) navigator.vibrate([20, 50, 20]);
+    });
+
+    document.getElementById('clearSessions').addEventListener('click', () => {
+      if (confirm('Clear all session history? This cannot be undone!')) {
+        saveToStorage('sessions', []);
+        updateSessionHistory();
+        if (navigator.vibrate) navigator.vibrate([10, 50, 10, 50, 10]);
+      }
+    });
+
+    function stopAllAudio() {
+      if (toneOsc) {
+        try { toneOsc.stop(); } catch(e) {}
+        toneOsc = null;
+      }
+      cricketOscs.forEach(osc => {
+        try { osc.stop(); } catch(e) {}
+      });
+      cricketOscs = [];
+      if (gainNode) {
+        gainNode.gain.value = 0;
+      }
+      clearInterval(riTimer);
+      clearInterval(reliefTimer);
+    }
+
+    // Initialize
+    updateFreq();
+    updateVolume();
+    updateCricketVol();
+    updateMaskingVolume();
+    updateEnrichTarget();
+    updateEnrichVol();
+    updateSleepVolume();
+    loadSavedSettings(); // Load saved frequency and settings
+    updateSessionHistory(); // Load session history
+    updateWaveColors('pitch'); // Initialize wave colors for default panel
+
+    // Mobile tooltip support - tap to toggle
+    document.querySelectorAll('.help-icon').forEach(icon => {
+      icon.addEventListener('click', (e) => {
+        e.stopPropagation();
+
+        // Close all other tooltips
+        document.querySelectorAll('.help-icon.active').forEach(other => {
+          if (other !== icon) {
+            other.classList.remove('active');
+          }
+        });
+
+        // Toggle this tooltip
+        icon.classList.toggle('active');
+      });
+    });
+
+    // Close tooltips when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.help-icon')) {
+        document.querySelectorAll('.help-icon.active').forEach(icon => {
+          icon.classList.remove('active');
+        });
+      }
+    });
+  </script>
+</body>
+</html>
