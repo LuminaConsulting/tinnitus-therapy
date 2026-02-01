@@ -584,6 +584,7 @@
     .panel {
       display: none;
       animation: slideInRight 0.4s var(--ease-ios);
+      padding-bottom: 140px; /* Space for fixed dock at bottom */
     }
 
     .panel.active {
@@ -2097,13 +2098,6 @@
     </div>
   </nav>
 
-  <!-- Footer Disclaimer (always visible at bottom) -->
-  <footer style="position: fixed; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(20px); padding: var(--space-md) var(--space-lg); padding-bottom: calc(var(--space-md) + env(safe-area-inset-bottom)); z-index: 999; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.85rem; line-height: 1.5; color: rgba(255,255,255,0.9); text-align: center;">
-    <p style="margin: 0; max-width: 900px; margin: 0 auto;">
-      <strong>Disclaimer:</strong> This application was created to assist family members struggling with tinnitus and, through community collaboration, to bring technological support without the paywalls that exclude so many. Using this application is not a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or qualified healthcare provider with any questions you may have regarding a medical condition. Never disregard professional medical advice or delay in seeking it because of something you have used in this application. If you experience sudden hearing loss, severe pain, or worsening symptoms, seek immediate medical attention.
-      <br/><em style="opacity: 0.7;">With intention, William Moores</em>
-    </p>
-  </footer>
 
   <!-- Icon Legend Toggle -->
   <button class="btn btn-glass legend-toggle" id="legendToggle" style="display: flex; align-items: center; gap: var(--space-sm); font-size: 1rem; font-weight: 600; min-width: auto; padding: var(--space-md) var(--space-lg);">
@@ -2207,12 +2201,9 @@
 
     document.getElementById('fullDisclaimerLink').addEventListener('click', (e) => {
       e.preventDefault();
-      // Close the safety modal first
-      document.getElementById('safetyModal').classList.add('hidden');
-      // Scroll to footer disclaimer
-      setTimeout(() => {
-        document.querySelector('footer').scrollIntoView({ behavior: 'smooth', block: 'end' });
-      }, 100);
+      // Just scroll within the modal - don't close it or user can't accept
+      const modalContent = document.querySelector('.safety-modal');
+      modalContent.scrollTop = modalContent.scrollHeight;
     });
 
     // Panic Stop Button - immediately stops ALL audio
@@ -3348,5 +3339,13 @@
       }
     });
   </script>
+
+  <!-- Footer Disclaimer (page footer at end of content) -->
+  <footer style="background: rgba(0,0,0,0.95); padding: var(--space-xl) var(--space-lg); padding-bottom: calc(var(--space-xl) + 120px); border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.85rem; line-height: 1.6; color: rgba(255,255,255,0.9); text-align: center; margin-top: var(--space-2xl);">
+    <p style="margin: 0; max-width: 900px; margin: 0 auto;">
+      <strong>Disclaimer:</strong> This application was created to assist family members struggling with tinnitus and, through community collaboration, to bring technological support without the paywalls that exclude so many. Using this application is not a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or qualified healthcare provider with any questions you may have regarding a medical condition. Never disregard professional medical advice or delay in seeking it because of something you have used in this application. If you experience sudden hearing loss, severe pain, or worsening symptoms, seek immediate medical attention.
+      <br/><br/><em style="opacity: 0.7;">With intention, William Moores</em>
+    </p>
+  </footer>
 </body>
 </html>
